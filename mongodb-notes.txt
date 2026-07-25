@@ -1,0 +1,227 @@
+What is Database?
+
+ - Database is an entity where you can store relational data.
+ - It provides simplified techniques for managing data dynamically.
+
+ 
+ what are the various types of databases?
+
+ - RDMS  - MySQL
+ - Document Based - MongoDB
+ - NoSQL Database - MongoDB
+ - SQL Database - MySQL
+ - Cloud Database - Firebase, Amazon RDS
+ - Distributed Database - Cassandra
+ - Data Warehouse - snowflake, redshift
+   etc...
+
+
+ What are the database Model ?
+
+ 1. conceptual Model
+  - It specifies the modules that requires data.
+  - Developer designs a model that comprises of information about modules in your application that require data.
+
+
+ 2. Physical model
+  
+  - It comprises of table name, fields, and their data types.
+  - Every module is represented with a table.
+  - Every table comprises of fields and their data types.
+ 
+ 3. logical model
+ 
+  - It configures the relationship between modules.
+  - Developer need to verify the fields that have relation with other modules.
+  - A relationship is configured using primary & foreign key.
+  - Logical model comprises of table name, field name and relation.
+
+
+ 4. Entity model
+ 
+  - It configures complete business model for application data.
+  - It comprises of table, field, data type and relationship.
+  - Developers working on database layer have to design database for application by following ER Diagram [ Entity Relation     Diagram ]
+
+
+
+                                     MongoDB Database
+
+ - Mongo is cloud service.
+ - MongoDB provides "Atlas" as cloud database.
+ - MongoDB provides Local community servers to manage offline data.
+ - MongoDB is NoSQL database management system.
+   [It doesn't require SQL as language for database]
+ - It uses BSON/JSON data Type.
+ - It is document database.
+ - It is semi structured data.
+ - It supports entity model data. [ORM]
+
+
+                                    MongoDB Terminology
+
+ 1. Database : It is a store where data is kept.
+               Every application stores its data in a database.
+
+2. Collection : It is the location where data for any specific module is stored.
+                [ It is similar to table in structured database]
+
+3. Document   : In a collection every individual record is a document.
+                Every document represents an object.
+                Each document comprises of BSON data.
+
+4. Field      : It refers to the key that stores a value.
+                Keys are always string type.
+
+5. Embedded  : It refers to a join document.
+
+
+ 
+ MongoDB Shell [ Mongosh ]
+
+ - It provides CLI [command line interface].
+ - CLI is used to query and manipulate data through commands.
+ - select the connection name to open mongosh in MongoDB compass.
+ - It opens a mongo Terminal where you can execute the commands.
+
+ 1. To view the list of databases
+ 
+   > show dbs
+ 
+ 2. To view the current active database
+
+   > db
+
+ 3. To clear the current screen
+
+  > cls
+
+ 4. To create a new database
+
+  > use database_name
+
+ It uses a logic, if database name exists then it will switch into the database.
+ if Database doesn't exist, then it creates a new database.
+
+ Note : Database is not displayed in the list if it doesn't contain any collection.
+
+
+ Creating collection
+
+ > db.createCollection(collectionName, {options});
+
+   Options are not mandatory you can skip options, however it takes the default values for options.
+
+ - You can configure following options for a collection:
+
+   
+  Option                 Description
+  
+
+ max [number]           It specifies the maximum number of records that a collection can handle.
+                        You can limit the documents.
+
+
+ capped [boolean] It depends on the "max" property.
+                  If capped is set to true then it replaces the old document with new document when it reaches the max limit.
+                  If capped is false then it will not allow to add new docs after max limit
+                  The default is false.
+
+
+ size [number] It defines the memory allocated for collection.
+               you can't store documents when allocated memory is full.
+               It varies according to device if not defined.
+               It is defined in bytes.
+
+                  
+
+collection with options
+
+ db.createCollection("collectionName", {autoIndexId: true/false, max: 10, capped: false/true, size: 3456454})
+
+
+Drop Database
+
+ > db.dropDatabase()
+
+ 
+Delete collection
+
+ > db.collectionName.drop()
+
+
+insert Document
+
+ a) insertOne()
+ b) insertMany()
+
+
+ > db.collectionName.insertOne({ })
+ 
+ > db.collectionName.insertMany([{}, {}, {}, ... ,{}])
+
+
+ 
+    Query Documents
+
+- MongoDB uses "find()" methods to query document from a collection.
+- Find can access and return one or multiple documents
+
+ Syntax:
+
+ > db.collectionName.find({query})
+ > db.products.find({})  returns all documents
+
+- You can configure query using various operators to filter and view the matching documents
+
+  $eq  Equal to
+  $ne  Not Equal
+  $gte Greater than or Equal
+  $lt  Less than
+  $lte Less than or equal
+  $and Logical AND
+  $or  Logical OR
+
+
+Syntax: 
+  > db.collection.find({key: value})  =>return exact match
+
+
+
+           Updating Documents
+
+ a) updateOne()
+ b) updateMany()
+
+
+ 
+
+ update requires following operators
+
+ $set : It sets a new value into specific field
+ $unset : It removes specific field
+ $rename : It allows to change field name.
+
+Syntax:
+
+ >db.collection.updateOne({findquery}, {updateQuery})
+
+
+ Deleting Documents
+
+ > deleteOne()
+ > deleteMany()
+
+ basic CRUD 
+
+  - creating Collection
+  - Inserting Document
+  - Querying Document
+  - Updating Document
+  - Delete Document
+
+
+
+                         It generates a unique Id automatically for every document when set to true. 
+                         Its default value is true.
+
