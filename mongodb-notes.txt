@@ -225,3 +225,236 @@ Syntax:
                          It generates a unique Id automatically for every document when set to true. 
                          Its default value is true.
 
+                    MongoDB Schema Validation
+
+- Validation is the process of verifying user input.
+- Validation is required to ensure that contradictory and unauthorized data is not get stored into database.
+- MongoDB allows to configure a schema validation.
+- It is a validation defined for collection.
+- A collection can restrict the fields, data type and data limits.
+- Collection uses several options like
+        a) autoIndexId
+        b) max
+        c) size
+        d) capped
+- Collection also provides validation options like
+        a) validator
+        b) validationType / validationLevel
+        c) validationAction
+
+- Validator is used to define validation for fields
+- validationType defines strict or moderate validation.
+
+        a) strict        : It will not allow to by-pass the validation
+        b) moderate    : It allows to by-pass the validation with warning
+
+- validationAction defines the error return type, you can notify as
+
+        a) error        : As Error message    
+        b) warn        : As Warning message
+
+Syntax:
+  > db.createCollection("name", {  
+            validator:{ },
+            validationType:"strict",   | validationLevel: "strict"
+            validationAction:"error"
+        })
+
+- Validator is an object that configures validation schema by using "$jsonSchema"
+
+Syntax:
+   > db.createCollection("name", {
+
+             validator: {
+                $jsonSchema: { }
+             }
+        })
+
+- $jsonSchema is an object with following properties
+
+        a) bsonType
+        b) required
+        c) properties
+
+- Schema "bsonType" is always "object"  type.
+- Required is array that defines the fields allowed in collection.
+- Properties is an object with collection of fields and their validations.
+
+Syntax:
+    > db.createCollection("name", {
+
+          validator: {
+
+            $jsonSchema: {
+                   bsonType: "object",
+                   required: [ "field1", "field2",..],
+                   properties: { }
+            }            
+          }
+     })
+
+- Properties are configured for every field individually.
+- Each field comprises of data type, validation service, error message as description.
+
+Syntax:
+            properties : {
+                field1: {
+                bsonType: "data_type",
+                required: true,
+                minimum: value,
+                maximum: value,
+                description : "error message"
+                },
+                field2: { }
+                ....
+                ....
+            }
+
+- The bson types allowed by MongoDB for various data types are shown below
+
+Syntax:
+  > db.createCollection("users", {
+
+        validator: {
+            $jsonSchema: {
+                   bsonType: "object",
+                   required: [ "username", "age"  ],
+                   properties: {
+                    username: {
+                      bsonType: "string",
+                      description: "User Name Required"
+                    },
+                   age: {
+                     bsonType: "int",
+                     minimum:15,
+                     maximum:35,
+                     description: "Age 15 to 35 only"
+                   }
+                  }  // end of properties
+            }  // end of json schema
+          },  // end of validator
+         validationLevel: "strict",            // strict or moderate
+         validation Action: "error"            // error or warn
+           })
+
+
+
+
+MongoDB Schema Validation
+- Configure Validation for New Collection
+
+Generate Rules for existing collection
+1. Create a new collection
+
+        > db.createCollection("products")
+
+2. Insert document into collection
+
+        > db.products.insertOne({id:1, name:"tv", price:4000, qty:2, stock:true})
+
+3. Go to database => select collection name  in MongoDB compass
+
+4. Go to "Validation" category
+
+5. Generate Rules
+ 
+Note: You can edit rules using edit option in Compass.
+
+
+                       MongoDB Aggregation
+- Aggregation is a framework use to filter, sort, group and perform various queries on data.
+- MongoDB provides different aggregation stages and operators.
+
+Stage                Description
+----------------------------------------------------------------------------------
+$match                It is used to filter documents [find]
+
+$group                It is used to group document based on specified key.
+                    Key refers to a field.
+
+$project                It is used to reshape the query. Such as including or excluding
+                    fields.
+
+$sort                It sorts documents. 1 for ascending -1 for descending.
+
+$limit                It limits the number of documents to display in result.
+
+$lookup                 It is used to group and fetch fields from multiple collections.
+
+
+Operators            Description
+---------------------------------------------------------------------------------------------------
+ $sum                finds the sum of values
+
+ $count                returns the count of values in a group
+
+ $multiply                returns the product
+
+ $avg                finds the average of values
+
+ etc..
+
+Syntax: Aggregation Stage
+
+    > db.collection.aggregate([ { } ])
+
+- Aggregate() is a method that comprises of collection of queries.
+
+Query: Get only id, title and price from products
+
+    > db.products.aggregate([ { $project: { id:1, title:1, price:1 } } ])
+
+Query: Get only electronic products
+
+    > db.products.aggregate([ { $match: {category: "electronics"} } ])
+
+Query: Get all electronics with only title and price
+
+        > db.products.aggregate([ { $match: {category: "electronics"} }, { $project: { title:1, price:1 } } ])
+
+FAQ: Without aggregation how you can access multiple categories?
+      [without using logical $and, $or]
+Ans:  By using "$in"
+
+    > db.products.find({category:{$in: ["electronics", "jewelery"]}})
+
+Query: Find all products whose category is electronics or jewelery and rating is
+        above 4.
+
+    > db.products.find({$and:[{category:{$in:["electronics", "jewelery"]}}, {'rating.rate':{$gte:4}}]})
+
+
+Query : Sort all the products in descending order of price
+
+    > db.products.aggregate([{$sort:{price:-1}}, {$limit:4}])
+
+       limit:4        => returns top 3 results [ up to 4 ]
+
+Query:  Returns all electronics with price in descending order and display only top 2.
+
+    > db.products.aggregate([{$match:{category:"electronics"}}, {$sort:{price:-1}}, {$limit:3}])
+
+Query : Return all electronics in descending order of their rating.
+
+    > db.products.aggregate([{$match:{category:"electronics"}}, {$sort: {'rating.rate':-1}}])
+
+Query:  Group all products by their category and find the average price of products
+         in every category.
+
+  - $group is used to group by any field.
+  - The field is referred with unique "_id".
+  - Field name in group is defined with "$name".
+
+Syntax:
+      >db.collection.aggregate([ {$group:{ _id:"$fieldName", total|avg|count:"$field" }} ])
+
+Ex:
+   >db.products.aggregate([ {$group: {_id:"$category", avgPrice:{$avg:"$price"} } } ])
+   >db.products.aggregate([ {$group: {_id:"$category", totalPrice:{$sum:"$price"} } } ])
+
+Query: Get the total count of products in every category
+
+   >db.products.aggregate([ {$group: {_id:"$category", count:{ $sum:1} }} ])
+
+
+
